@@ -1,4 +1,7 @@
 import {useState} from "react";
+import {useAppSelector} from "../../app/hooks.ts";
+import {useFetchUserQuery, useUpdateUserMutation} from "../../features/api/accountApi.ts";
+
 
 interface EditProfileProps {
     close: () => void;
@@ -7,15 +10,21 @@ interface EditProfileProps {
 const EditProfile = ({close}: EditProfileProps) => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
+    const [updateUser] = useUpdateUserMutation()
+    const token = useAppSelector(state => state.token)
+    const {data} = useFetchUserQuery(token);
 
     const handleClickClear = () => {
         setFirstName("");
         setLastName("");
     }
 
-    const handleClickSave = () => {
-        // TODO save edited profile
-        alert("Profile saved");
+    const handleClickSave = async () => {
+        try {
+            await updateUser({userData: {firstName, lastName}, token, login: data!.login});
+        } catch (e) {
+            console.log('update profile error', e)
+        }
         close();
     }
 
